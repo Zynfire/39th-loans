@@ -1,0 +1,16 @@
+{
+  "name": "39th-loans-relay",
+  "version": "1.0.0",
+  "description": "Relay for 39th Armoury Loans",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "private": true
+}

@@ -1,0 +1,18 @@
+# 39th Armoury Loans relay. Deployed by .github/workflows/deploy-relay.yml on every push that changes worker/.
+name = "39th-loans"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+OWNER_ID = "1631210"                                   # Darkfire: always a leader, the only one who can change the list
+DEFAULT_LEADERS = "21955:Charger,1000524:xRun,2057854:Flamer"   # starting list; Darkfire adds more on the page
+ALLOWED_ORIGINS = "https://loans.darkfire.digital"
+
+[[durable_objects.bindings]]
+name = "BOOK"
+class_name = "Book"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Book"]

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>39th Armoury Loans</title>
+<meta name="robots" content="noindex">
+<meta name="relay" content="__RELAY__">
+<meta property="og:title" content="39th Armoury Loans"><meta property="og:description" content="Lease-to-own armour for 39th Street members.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&family=Exo+2:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the 39th Street Stock Fund's trading console, turned to the faction armoury: calm, exact, money first.
+   IDEA: a holographic HUD over a lease-to-own ledger that the 39th leaders write into and each member reads.
+   PICTURE: the program's rules as a clear four-step strip; for leaders, the next 8 weeks of payments as glowing bars.
+   COLOUR and TYPE: deep space black-blue, cyan signal, mint up, magenta down, amber money; Orbitron mark, Rajdhani figures, Exo 2 text.
+   LAYOUT: glass top bar; How it works; then the member's loan, or the leaders' cards, chart, loan book, loan, forms, ledger. */
+/*BASE*/
+/*LN*/
+/*EXTRA*/
+[hidden]{display:none!important}
+#lnT td.l:first-child{white-space:normal;overflow-wrap:anywhere;min-width:90px;max-width:220px}
+.hiw-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 16px;padding:0;list-style:none;counter-reset:s}
+.hiw-steps li{position:relative;padding:14px 14px 14px 52px;border:1px solid var(--line);border-radius:10px;background:rgba(3,8,18,.45);counter-increment:s}
+.hiw-steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 14px Orbitron,sans-serif;color:var(--bg);background:var(--cy);box-shadow:var(--glow)}
+.hiw-steps b{display:block;font:700 16px Rajdhani,sans-serif;letter-spacing:.04em;color:var(--ink);margin-bottom:2px}
+.hiw-steps span{font-size:14px;color:var(--mut)}
+.hiw-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hiw-g div{padding:12px 14px;border-left:2px solid var(--line2);background:rgba(var(--cyrgb),.03)}
+.hiw-g b{display:block;font:700 15px Rajdhani,sans-serif;letter-spacing:.05em;color:var(--cy);margin-bottom:3px}
+.hiw-g p{margin:0;font-size:14px;color:#c6d4e6}
+.hiw-ex{margin:14px 0 0;font-size:14px;color:var(--mut)}.hiw-ex b{color:var(--ink)}
+.hiw-h{display:flex;align-items:center;gap:10px}.hiw-h h2{margin:0}
+.signin{max-width:760px}
+.keyinfo{width:100%;font-size:13px;margin-top:14px}.keyinfo td{white-space:normal;text-align:left;padding:6px 8px;vertical-align:top}.keyinfo td:first-child{color:var(--mut);width:34%}
+.linkbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px;padding:10px 12px;border:1px dashed var(--line2);border-radius:8px;background:rgba(3,8,18,.5)}
+.linkbox code{flex:1 1 260px;font:13px ui-monospace,monospace;color:var(--cy);overflow-wrap:anywhere}
+.closedbar{padding:10px 14px;border:1px solid rgba(255,201,77,.4);background:rgba(255,201,77,.07);border-radius:8px;color:#ffe3a3;margin:0 0 14px;font-size:14px}
+.err{color:var(--dn);font-weight:600;font-size:14px}
+.ldr{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.ldr span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line2);border-radius:16px;font:600 14px Rajdhani,sans-serif;letter-spacing:.04em}
+.ldr button{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;padding:0 2px;min-height:24px}
+.logl{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}.logl li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.logl time{color:var(--mut);font-size:13px;margin-right:8px}
+.big-n{font:700 clamp(30px,5vw,46px)/1 Rajdhani,sans-serif;letter-spacing:.02em}
+.memtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:12px}.memtop h2{margin:0}
+@media(max-width:900px){.hiw-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.hiw-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hiw-steps,.hiw-g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1>39th <b>Armoury Loans</b></h1><span class="sp"></span><span class="live"><i class="dot off" id="dot"></i><span id="status"></span></span><span id="hdrBtns" class="ctl"></span></header>
+<section class="band"><div class="stack" id="main">
+  <div class="panel" id="hiw"></div>
+  <div class="panel" id="msg" hidden></div>
+  <!-- member view -->
+  <div class="panel" id="mem" hidden></div>
+  <!-- leader sign-in -->
+  <div class="panel signin" id="signin" hidden>
+    <h2>Leader sign-in</h2>
+    <p class="note" style="margin:0 0 12px">For 39th leaders who run the loan program. Sign in with your own Torn API key. A <b>Public Only</b> key is enough: in Torn, open Settings, then API Keys, then Create New Key, and pick Public Only.</p>
+    <form id="keyF" autocomplete="off"><div class="inputs"><label>Your Torn API key<input name="key" type="password" maxlength="16" minlength="16" required autocomplete="off" spellcheck="false" placeholder="16 letters and numbers"></label></div>
+      <div class="row"><button class="btn pri">Sign in</button><span class="err" id="keyErr" hidden></span></div></form>
+    <table class="keyinfo"><tbody>
+      <tr><td>What it's used for</td><td>Only to ask Torn who you are, so the relay can check you're on the 39th loans leader list and put your name on what you log.</td></tr>
+      <tr><td>Where your key is kept</td><td>In this browser only. The relay never saves it; it keeps a scrambled fingerprint of it for 15 minutes so it doesn't ask Torn on every click.</td></tr>
+      <tr><td>What's stored about you</td><td>Your Torn name and player ID, on the entries you make.</td></tr>
+      <tr><td>Who sees it</td><td>The other 39th leaders see your name on what you log. Members don't.</td></tr>
+      <tr><td>Access level needed</td><td>Public Only.</td></tr>
+    </tbody></table>
+  </div>
+  <!-- leader view -->
+  <div id="lead" class="stack" hidden>
+    <div class="kpis" id="lk"></div>
+    <div class="panel" data-pid="ln-due">
+      <div class="tools"><h2 style="margin:0">Payments due, next 8 weeks</h2><span class="sp"></span><span class="note" style="margin:0" id="lnTerms"></span></div>
+      <div class="lnchart"><div class="lnbars" id="lnBars" role="img" aria-label="Loan payments due each week for the next 8 weeks"></div><div class="lnblab" id="lnBlab"></div></div>
+      <div class="ckey" id="lnKey"></div>
+      <div class="ccard"><div class="tt-top"><span>Where the loan program's money sits</span><strong id="lnFund"></strong></div>
+        <div class="sbar" style="height:14px" id="lnMeter"></div><div class="ckey" id="lnMeterKey"></div></div>
+    </div>
+    <div class="panel" data-pid="ln-book">
+      <div class="tools"><h2 style="margin:0">Loan book</h2><span class="sp"></span>
+        <div class="seg" id="lnSeg"><button data-f="active" class="on">Active</button><button data-f="behind">Behind</button><button data-f="done">Paid off</button><button data-f="closed">Closed</button><button data-f="all">All</button></div>
+        <input id="lnQ" type="search" placeholder="Search member or gear" aria-label="Search loans"><button class="btn" id="lnNewBtn">New loan</button></div>
+      <div class="scroll"><table id="lnT"></table></div>
+      <p class="note">Click a loan to see its schedule, log payments and copy the member's private link.</p>
+    </div>
+    <div class="panel" data-pid="ln-detail"><div id="lnDetail"></div></div>
+    <div class="panel" data-pid="ln-new">
+      <h2>New loan</h2>
+      <form id="lnNewF" autocomplete="off"><div class="inputs">
+        <label>Member<input name="member" required placeholder="Member name" maxlength="40"></label><label>Torn ID<input name="tornId" inputmode="numeric" placeholder="Player ID" maxlength="12"></label>
+        <label>Gear<input name="gear" required placeholder="Vanguard Body (orange)" maxlength="60"></label><label>Item UID (optional)<input name="uid" maxlength="24"></label>
+        <label>Cost<input name="cost" required placeholder="1.7b" inputmode="decimal"></label><label>Down payment<input name="down" inputmode="decimal"></label>
+        <label>First day (Torn time)<input name="start" type="date"></label><label>Weeks to repay<input name="weeks" type="number" min="1" max="104"></label>
+        <label>Interest<select name="model"><option value="amortized">Monthly rate, compounded weekly</option><option value="flat">Monthly rate, flat charge up front</option><option value="none">No interest</option></select></label>
+        <label>Monthly rate %<input name="rate" type="number" step="0.1" min="0" max="50"></label>
+      </div>
+      <div class="rstats" id="lnCalc"></div><p class="note lnwarn" id="lnWarn" hidden></p>
+      <div class="row"><button class="btn pri">Add loan</button><button class="btn" type="reset">Clear</button></div></form>
+    </div>
+    <div class="panel" data-pid="ln-ledger">
+      <div class="tools"><h2 style="margin:0">Loan program ledger</h2><span class="sp"></span><span class="note" style="margin:0" id="lnLedgerN"></span></div>
+      <div class="scroll"><table id="lnL"></table></div>
+    </div>
+    <div class="panel" data-pid="ln-terms">
+      <h2>Terms and program fund</h2>
+      <p class="note" style="margin:0 0 12px">Defaults for new loans, also shown in How it works. Loans already written keep the terms they started with.</p>
+      <form id="lnSetF"><div class="inputs">
+        <label>Minimum down %<input name="downPct" type="number" min="0" max="100"></label><label>Weeks to repay<input name="weeks" type="number" min="1" max="104"></label>
+        <label>Interest<select name="model"><option value="amortized">Monthly rate, compounded weekly</option><option value="flat">Monthly rate, flat charge up front</option><option value="none">No interest</option></select></label>
+        <label>Monthly rate %<input name="rate" type="number" step="0.1" min="0" max="50"></label><label>Late interest after the term, % a week<input name="late" type="number" step="0.1" min="0" max="50"></label>
+        <label style="grid-column:1/-1">How to pay (shown to members)<input name="howToPay" maxlength="300"></label>
+      </div><div class="row"><button class="btn pri">Save terms</button></div></form>
+      <h2 style="font-size:16px;margin-top:22px">Program fund</h2>
+      <p class="note" style="margin:0 0 12px" id="lnFundNote"></p>
+      <form id="lnFundF"><div class="inputs">
+        <label>Amount (minus to take money out)<input name="amt" required placeholder="5b or -1b"></label><label>Date<input name="date" type="date"></label><label>Note<input name="note" placeholder="Monthly budget allocation" maxlength="80"></label>
+      </div><div class="row"><button class="btn pri">Add to the fund</button></div></form>
+      <div class="scroll" style="margin-top:10px"><table id="lnFundT"></table></div>
+    </div>
+    <div class="panel" data-pid="ln-leaders">
+      <h2>Leaders</h2>
+      <p class="note" style="margin:0 0 8px">These players can sign in and change the loan book. <span id="ldrWho"></span></p>
+      <div class="ldr" id="ldrList"></div>
+      <form id="ldrF" hidden><div class="inputs"><label>Add a leader by Torn player ID<input name="id" inputmode="numeric" maxlength="10" required placeholder="Player ID"></label></div><div class="row"><button class="btn pri">Add leader</button></div></form>
+      <h2 style="font-size:16px;margin-top:20px">Activity</h2>
+      <ul class="logl" id="logL"></ul>
+      <details style="margin-top:16px"><summary>Export the loan book</summary>
+        <p class="note">A copy of everything as text, for a backup.</p>
+        <div class="row" style="margin:6px 0 10px"><button class="btn" id="lnCopy">Copy the loan book</button><span class="note" id="lnDataMsg" style="margin:0;align-self:center"></span></div>
+        <textarea id="lnJson" rows="4" readonly aria-label="Loan book as text"></textarea>
+      </details>
+    </div>
+  </div>
+</div></section>
+<div id="toast" hidden><span id="toastT"></span><button class="btn" id="toastU">Undo</button></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const RELAY=(window.__RELAY__||document.querySelector('meta[name=relay]').content||'').replace(/\/$/,'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(n,dp=2)=>n==null||!isFinite(n)?'n/a':(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const big=n=>{if(n==null||!isFinite(n))return'n/a';const a=Math.abs(n),s=n<0?'-$':'$';for(const[v,u]of[[1e12,'t'],[1e9,'b'],[1e6,'m'],[1e3,'k']]){const x=a/v;if(x>=1||(v>1e3&&x>=.9995))return s+x.toFixed(x>=99.95?0:x>=9.995?1:2)+u}return s+a.toFixed(0)};
+const parseAmt=s=>{s=String(s||'').trim().toLowerCase().replace(/[$,\s]/g,'');const m=s.match(/^([0-9]*\.?[0-9]+)([kmbt]?)$/);if(!m)return 0;return +m[1]*({'':1,k:1e3,m:1e6,b:1e9,t:1e12}[m[2]])};
+function fitKpi(k){const s=k.querySelector('strong');if(!s)return;const w=s.clientWidth;if(!w)return;s.style.fontSize='';let f=parseFloat(getComputedStyle(s).fontSize),n=0;while(s.scrollWidth>w+1&&f>14&&n++<40){f-=1;s.style.fontSize=f+'px'}}
+function kpis(el,k){$(el).innerHTML=k.map(([a,b,c,d])=>`<div class="kpi"><span>${esc(a)}</span><strong class="${d||''}">${esc(b)}</strong>${c?`<small>${esc(c)}</small>`:''}</div>`).join('');for(const x of $(el).querySelectorAll('.kpi'))fitKpi(x)}
+addEventListener('resize',()=>{for(const x of document.querySelectorAll('.kpi'))fitKpi(x)});
+let undoFn=null,toastTm;function toast(msg,undo){$('#toastT').textContent=msg;undoFn=undo;$('#toastU').hidden=!undo;$('#toast').hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},8000)}
+$('#toastU').onclick=()=>{const f=undoFn;undoFn=null;$('#toast').hidden=true;if(f)f()};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- the loan math. Dates are Torn time (UTC) as YYYY-MM-DD. Payments are due every 7 days from the start. */
+const DEF={faction:'39th',downPct:20,weeks:26,model:'amortized',rate:2,late:1,howToPay:'Send each payment to a 39th leader and ask them to log it here.'};
+const lnToday=()=>new Date().toISOString().slice(0,10);
+const lnD=s=>{const[y,m,d]=String(s).split('-').map(Number);return Date.UTC(y,m-1,d)};
+const lnAdd=(s,n)=>new Date(lnD(s)+n*864e5).toISOString().slice(0,10);
+const lnWk=(a,b)=>Math.round((lnD(b)-lnD(a))/864e5)/7;
+const lnMd=s=>new Date(lnD(s)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const lnMdy=s=>new Date(lnD(s)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
+function lnPlan(L){const P=L.cost-L.down,n=L.weeks,m=L.rate/100;let r=0,total=P,pmt;
+  if(L.model==='amortized'&&m>0){r=(1+m)**(12/52)-1;pmt=P*r/(1-(1+r)**-n);total=pmt*n}
+  else{if(L.model==='flat')total=P*(1+m*n*12/52);pmt=total/n}
+  return{P,n,r,total,pmt,charge:total-P,end:lnAdd(L.start,7*n),open:L.model==='amortized'?P:total}}
+const lnPaid=(L,D)=>L.payments.reduce((s,x)=>x.date<=D?s+x.amt:s,0);
+function lnBal(L,D=lnToday()){const p=lnPlan(L),late=(L.late||0)/100;let b=p.open,t=L.start;
+  const grow=(a,z)=>{if(z<=a||b<=0)return;const w1=Math.max(0,lnWk(a,z<p.end?z:p.end)),w2=Math.max(0,lnWk(a>p.end?a:p.end,z));b*=(1+p.r)**w1*(1+late)**w2};
+  for(const x of[...L.payments].filter(x=>x.date<=D).sort((a,c)=>a.date<c.date?-1:1)){grow(t,x.date);b-=x.amt;if(x.date>t)t=x.date}
+  grow(t,D);return Math.max(0,b)}
+// paying early: you only pay interest up to today. Compounded-weekly loans already work that way; a flat charge is cut back to the weeks used.
+function lnPayoff(L,D=lnToday()){const b=lnBal(L,D);if(L.model!=='flat')return b;const p=lnPlan(L),used=Math.min(1,Math.max(0,lnWk(L.start,D)/p.n));return Math.max(0,b-p.charge*(1-used))}
+function lnSt(L){const p=lnPlan(L),D=lnToday(),b=lnBal(L),paid=lnPaid(L,D),base={p,b,paid,pct:Math.min(100,paid/Math.max(1,p.total)*100)};
+  if(L.status==='closed')return{...base,k:'closed',t:'CLOSED',next:null,short:0};
+  if(b<=Math.max(1,p.pmt*.002))return{...base,k:'done',t:'PAID OFF',next:null,short:0};
+  const k=Math.min(p.n,Math.max(0,Math.floor(lnWk(L.start,D)))),short=p.pmt*k-paid,nk=Math.min(p.n,Math.floor((paid+1)/p.pmt)+1),next=lnAdd(L.start,7*nk);
+  if(D>p.end)return{...base,k:'late',t:'PAST TERM',next:D,short:b};
+  if(short>p.pmt*.5)return{...base,k:'behind',t:'BEHIND '+big(short),next,short};
+  return{...base,k:'ok',t:'ON TRACK',next,short:Math.max(0,short)}}
+const lnPill=x=>`<span class="pill ${x.k==='done'?'g':x.k==='ok'?'c':x.k==='closed'?'':'r'}">${esc(x.t)}</span>`;
+function schedRows(L,x,D){const p=x.p;return Array.from({length:p.n},(_,i)=>{const k=i+1,due=lnAdd(L.start,7*k),cov=Math.min(p.pmt,Math.max(0,x.paid-p.pmt*i));
+  const st=cov>=p.pmt-1?'<span class="pill g">COVERED</span>':x.k==='closed'?'<span class="pill">CLOSED</span>':due<=D?`<span class="pill r">SHORT ${esc(big(p.pmt-cov))}</span>`:cov>1?'<span class="pill a">PART PAID</span>':'<span class="pill">UPCOMING</span>';
+  return`<tr><td>${k}</td><td>${esc(lnMd(due))}</td><td>${esc(money(p.pmt,0))}</td><td class="hide-s">${esc(big(p.pmt*k))}</td><td class="l">${st}</td></tr>`}).join('')}
+
+/* ---------- talking to the relay */
+const KEY='loans39_key';
+async function api(method,path,body){if(!RELAY)throw new Error('The relay address is not set up yet.');
+  const key=LS.get(KEY);const r=await fetch(RELAY+path,{method,headers:{...(path.startsWith('/m/')||path==='/terms'?{}:{Authorization:'Torn '+key}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j&&j.error||'The relay did not answer. Try again.');e.status=r.status;throw e}return j}
+
+/* ---------- How it works (same on every page; numbers follow the leaders' terms) */
+let TERMS={...DEF};
+function hiw(){const t=TERMS,ex={cost:1.7e9,down:1.7e9*t.downPct/100,weeks:t.weeks,model:t.model,rate:t.rate,start:lnToday()},p=lnPlan(ex);
+  const interest=t.model==='none'?'No interest. You pay back exactly what the faction spent, less your down payment.':t.model==='flat'?`${t.rate}% a month on the amount financed, added up front and spread over your weekly payments.`:`${t.rate}% a month on what you still owe, worked out weekly. It covers what the money would have earned in the faction's stock fund.`;
+  const fold=LS.get('loans39_hiw')==='1'&&VIEW==='lead';
+  $('#hiw').innerHTML=`<div class="hiw-h"><h2>How it works</h2><span class="sp"></span>${VIEW==='lead'?`<button class="btn" id="hiwFold" aria-expanded="${!fold}">${fold?'Show':'Hide'}</button>`:''}</div>
+  <div id="hiwBody"${fold?' hidden':''}>
+  <p class="note" style="margin:8px 0 12px;font-size:15px;color:#c6d4e6">The faction buys the armour, and you pay it off week by week. Until it's paid off, the gear stays in the faction armoury, loaned to you and tagged with your name. Any 39th member can borrow, with no limits.</p>
+  <ol class="hiw-steps">
+    <li><b>Ask a leader</b><span>Tell any 39th leader which piece you want.</span></li>
+    <li><b>Put ${t.downPct}% down</b><span>The faction buys the gear and loans it to you from the armoury.</span></li>
+    <li><b>Pay every 7 days</b><span>Counted from the day your loan starts, ${t.weeks} payments in all. Your private link shows each amount and date.</span></li>
+    <li><b>It's yours</b><span>After the last payment, the gear is yours to keep.</span></li>
+  </ol>
+  <div class="hiw-g">
+    <div><b>Interest</b><p>${esc(interest)}</p></div>
+    <div><b>Paying early</b><p>Pay off any time. You only pay interest up to the day you pay. Your page shows today's payoff amount.</p></div>
+    <div><b>Falling behind</b><p>Your page shows how far behind you are. After the ${t.weeks} weeks, whatever is left costs ${t.late}% a week until it's paid.</p></div>
+    <div><b>Leaving 39th</b><p>The gear stays in the armoury. The leaders decide what happens to the money you've already paid.</p></div>
+    <div><b>How to pay</b><p>${esc(t.howToPay||DEF.howToPay)}</p></div>
+    <div><b>Your private link</b><p>Your leader gives you a link to your own loan page. Keep it to yourself: anyone with it can see your loan.</p></div>
+  </div>
+  <p class="hiw-ex">Example: a <b>$1.7b</b> piece. You put <b>${esc(big(ex.down))}</b> down, then pay <b>${esc(big(p.pmt))}</b> a week for ${t.weeks} weeks${p.charge>0?`, <b>${esc(big(p.charge))}</b> in interest in all`:''}.</p></div>`}
+
+/* ---------- views: '' = public, '#manage' = leaders, '#<code>' = a member's private page */
+let VIEW='pub',MTOK=null;
+function route(){const h=decodeURIComponent(location.hash.slice(1));VIEW=h==='manage'?'lead':/^[A-Za-z0-9_-]{16,64}$/.test(h)?'mem':'pub';MTOK=VIEW==='mem'?h:null;
+  for(const id of['msg','mem','signin','lead'])$('#'+id).hidden=true;$('#status').textContent='';$('#dot').className='dot off';$('#hdrBtns').innerHTML='';
+  clearInterval(pollT);hiw();
+  if(VIEW==='pub'){$('#msg').hidden=false;$('#msg').innerHTML='<h2>Want a piece?</h2><p class="note" style="margin:0">Ask any 39th leader in Discord or in Torn. They\'ll set up your loan and send you a private link to it.</p><div class="row" style="margin-top:12px"><a class="btn" href="#manage" style="display:inline-flex;align-items:center;text-decoration:none">Leaders: sign in</a></div>';loadTerms()}
+  else if(VIEW==='mem')loadMember();
+  else{if(LS.get(KEY))loadBook(true);else showSignin()}}
+addEventListener('hashchange',route);
+async function loadTerms(){try{TERMS={...DEF,...await api('GET','/terms')};hiw()}catch(e){}}
+
+/* ---------- member page */
+async function loadMember(){const el=$('#mem');el.hidden=false;el.innerHTML='<p class="note">Loading your loan…</p>';
+  try{const d=await api('GET','/m/'+encodeURIComponent(MTOK));TERMS={...DEF,...d.terms};hiw();member(d)}
+  catch(e){el.innerHTML=`<h2>Can't open this loan</h2><p class="note" style="margin:0">${esc(e.status===404?e.message:'The loan page could not load. Check your connection and try again.')}</p>`}}
+function member(d){const L={...d.loan,payments:d.payments},x=lnSt(L),p=x.p,D=lnToday(),el=$('#mem');document.title=`${L.member}'s loan · 39th Armoury Loans`;
+  $('#status').textContent='Your loan';$('#dot').className='dot';
+  const pays=[...L.payments].sort((a,b)=>a.date<b.date?1:-1),payoff=lnPayoff(L);
+  el.innerHTML=`<div class="memtop"><h2>${esc(L.member)} · ${esc(L.item)}</h2>${lnPill(x)}</div>
+  ${x.k==='closed'?`<div class="closedbar">This loan was closed on ${esc(lnMdy(L.closeDate||D))}. The gear stays in the armoury.${L.refund?` You get back <b>${esc(money(L.refund,0))}</b>.`:''} Questions? Ask a 39th leader.</div>`:''}
+  <div class="kpis" style="margin-bottom:14px">${[
+    ['STILL OWED TODAY',x.k==='closed'?'$0':big(x.b),x.k==='done'?'all paid up':'counting interest to today','amb'],
+    ['NEXT PAYMENT',x.next&&x.k!=='closed'?big(x.k==='late'?x.b:Math.max(p.pmt,x.short)):'·',x.next&&x.k!=='closed'?(x.k==='late'?'due now':'due '+lnMd(x.next)):x.k==='done'?'nothing left to pay':'',x.k==='behind'||x.k==='late'?'dn':'cy'],
+    ['PAY IT ALL OFF TODAY',x.k==='done'||x.k==='closed'?'·':big(payoff),x.k==='done'||x.k==='closed'?'':'interest only up to today','up'],
+    ['PAID SO FAR',big(x.paid),`plus ${big(L.down)} down`,'up']].map(([a,b,c,dd])=>`<div class="kpi"><span>${esc(a)}</span><strong class="${dd}">${esc(b)}</strong>${c?`<small>${esc(c)}</small>`:''}</div>`).join('')}</div>
+  <div class="rstats"><div><span>COST</span><b>${esc(big(L.cost))}</b></div><div><span>DOWN PAID</span><b>${esc(big(L.down))}</b></div><div><span>WEEKLY PAYMENT</span><b class="cy">${esc(big(p.pmt))}</b></div><div><span>LAST PAYMENT</span><b>${esc(lnMd(p.end))}</b></div></div>
+  <p class="note">Started ${esc(lnMdy(L.start))}. ${L.model==='none'?'No interest.':`${L.rate}% a month${L.model==='flat'?', added up front':', worked out weekly'}.`} Late interest after the term: ${L.late}% a week. ${x.k==='behind'?`<b class="dn">You're ${esc(big(x.short))} behind.</b>`:''}</p>
+  <div class="lndg"><div><h2 style="font-size:16px">Payments received</h2>
+    ${pays.length?`<div class="scroll"><table><thead><tr><th class="l">DATE</th><th>AMOUNT</th></tr></thead><tbody>${pays.map(y=>`<tr><td class="l">${esc(lnMd(y.date))}</td><td class="up">${esc(money(y.amt,0))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No weekly payments yet. Your down payment is counted above.</p>'}
+    <p class="note" style="margin-top:12px">Something wrong? Ask the leader who set up your loan. Updated ${esc(new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}.</p></div>
+    <div><h2 style="font-size:16px">Schedule</h2><div class="lnsched"><table><thead><tr><th>#</th><th>DUE</th><th>AMOUNT</th><th class="hide-s">CUMULATIVE</th><th class="l"></th></tr></thead><tbody>${schedRows(L,x,D)}</tbody></table></div></div></div>`;
+  for(const k of el.querySelectorAll('.kpi'))fitKpi(k)}
+
+/* ---------- leaders */
+let BOOK=null,lnSel=null,lnF='active',lnQ='',pollT=null,editing=false;
+function showSignin(err){$('#signin').hidden=false;$('#lead').hidden=true;$('#keyErr').hidden=!err;$('#keyErr').textContent=err||'';$('#status').textContent='Signed out';loadTerms();setTimeout(()=>$('#keyF').elements.namedItem('key').focus({preventScroll:true}),50)}
+async function loadBook(first){if(first){$('#status').textContent='Connecting…'}
+  try{const b=await api('GET','/book');setBook(b);if(first){$('#signin').hidden=true;$('#lead').hidden=false;clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&VIEW==='lead')loadBook(false)},20000)}}
+  catch(e){if(e.status===401||e.status===403){LS.set(KEY,null);clearInterval(pollT);$('#lead').hidden=true;showSignin(e.message)}else if(first){showSignin(e.message)}else{$('#dot').className='dot err';$('#status').textContent='Reconnecting…'}}}
+function setBook(b){BOOK=b;TERMS={...DEF,...b.terms};$('#dot').className='dot';$('#status').textContent=`Signed in as ${b.me.name}`;
+  $('#hdrBtns').innerHTML='<button class="btn" id="signOut">Sign out</button>';render()}
+async function act(body,msg,undo){try{const r=await api('POST','/op',body);setBook(r.book);if(msg)toast(msg,undo?()=>undo(r):null);return r}catch(e){if(e.status===401||e.status===403){LS.set(KEY,null);route()}toast(e.message);return null}}
+function book(){const pays={};for(const p of BOOK.payments)(pays[p.loanId]=pays[p.loanId]||[]).push(p);return{loans:BOOK.loans.map(L=>({...L,payments:pays[L.id]||[]})),fund:BOOK.fund}}
+function totals(B){const D=lnToday(),act=B.loans.filter(L=>{const k=lnSt(L).k;return k!=='done'&&k!=='closed'});
+  const fund=B.fund.reduce((s,x)=>s+x.amt,0),refunds=B.loans.reduce((s,L)=>s+(L.status==='closed'?L.refund||0:0),0);
+  const cash=fund-refunds-B.loans.reduce((s,L)=>s+L.cost-L.down-lnPaid(L,'9999-12-31'),0);
+  const tied=act.reduce((s,L)=>s+Math.max(0,L.cost-L.down-lnPaid(L,'9999-12-31')),0),back=B.loans.filter(L=>L.status==='closed').reduce((s,L)=>s+Math.max(0,L.cost-L.down-lnPaid(L,'9999-12-31')),0);
+  const out=act.reduce((s,L)=>s+lnBal(L),0),inc=B.loans.filter(L=>L.status!=='closed').reduce((s,L)=>s+lnPlan(L).charge,0);
+  const behind=act.map(lnSt).filter(x=>x.k==='behind'||x.k==='late').length,ym=D.slice(0,7);
+  const month=B.loans.reduce((s,L)=>s+L.payments.filter(x=>x.date.slice(0,7)===ym).reduce((a,x)=>a+x.amt,0),0);
+  const wk8=Array.from({length:8},(_,i)=>({d:lnAdd(D,7*i),v:0,over:0}));
+  for(const L of act){const p=lnPlan(L),paid=lnPaid(L,D);for(let k=1;k<=p.n;k++){const due=lnAdd(L.start,7*k),un=Math.max(0,Math.min(p.pmt,p.pmt*k-paid));if(!un)continue;const i=Math.floor(lnWk(D,due));if(i<0)wk8[0].over+=un;else if(i<8)wk8[i].v+=un}
+    if(D>p.end)wk8[0].over+=lnBal(L)}
+  return{fund,cash,tied,back,out,inc,behind,active:act.length,month,wk8}}
+function render(){if(!BOOK)return;hiw();const B=book(),T=totals(B),s=TERMS,n=B.loans.length;
+  kpis('#lk',[['OUTSTANDING OWED',big(T.out),`${T.active} active loan${T.active===1?'':'s'}`,'amb'],['FREE IN THE PROGRAM',big(T.cash),`of ${big(T.fund)} set aside`,T.cash<0?'dn':'up'],
+    ['FINANCE INCOME ON BOOK',big(T.inc),s.model==='none'?'no interest on new loans':`${s.rate}% a month on new loans`,'cy'],['MEMBERS BEHIND',`${T.behind} of ${T.active}`,T.behind?'past due on payments':'everyone current',T.behind?'dn':'up'],
+    ['COLLECTED THIS MONTH',big(T.month),'weekly payments logged','up']]);
+  $('#lnTerms').textContent=`${s.downPct}% down · ${s.weeks} weekly payments · ${s.model==='none'?'no interest':s.rate+'% a month'+(s.model==='flat'?' flat':'')}`;
+  const mx=Math.max(1,...T.wk8.map(w=>w.v+w.over));
+  $('#lnBars').innerHTML=T.wk8.map((w,i)=>`<div><em>${w.v+w.over?esc(big(w.v+w.over)):''}</em>${w.over?`<i class="ov" style="height:${w.over/mx*84}%;--d:${i*50}ms"></i>`:''}<i style="height:${w.v/mx*84}%;--d:${i*50}ms"></i></div>`).join('');
+  $('#lnBlab').innerHTML=T.wk8.map((w,i)=>`<span>${i?lnMd(w.d):'Now'}</span>`).join('');
+  const nxt=T.wk8.reduce((a,w)=>a+w.v+w.over,0);$('#lnKey').innerHTML=`<span><i style="background:var(--cy)"></i>Due <b>${esc(big(nxt))}</b> over 8 weeks</span>${T.wk8[0].over?`<span><i style="background:var(--dn)"></i>Overdue now <b>${esc(big(T.wk8[0].over))}</b></span>`:''}`;
+  const free=Math.max(0,T.cash),tot=Math.max(1,T.tied+T.back+free);$('#lnFund').textContent=big(T.fund);
+  $('#lnMeter').innerHTML=`<i style="width:${T.tied/tot*100}%;background:linear-gradient(90deg,var(--vi),var(--amb))"></i>${T.back?`<i style="width:${T.back/tot*100}%;background:#5d6b82"></i>`:''}<i style="flex:1;background:linear-gradient(90deg,var(--cy),var(--up))"></i>`;
+  $('#lnMeterKey').innerHTML=`<span><i style="background:var(--amb)"></i>Tied up in gear on loan <b>${esc(big(T.tied))}</b></span>${T.back?`<span><i style="background:#5d6b82"></i>Gear back in the armoury <b>${esc(big(T.back))}</b></span>`:''}<span><i style="background:var(--up)"></i>Free to lend <b>${esc(big(free))}</b></span>${T.cash<0?`<span class="dn">Overcommitted by <b>${esc(big(-T.cash))}</b></span>`:''}`;
+  document.querySelectorAll('#lnSeg button').forEach(b=>b.classList.toggle('on',b.dataset.f===lnF));
+  const rows=B.loans.filter(L=>{const k=lnSt(L).k;return(lnF==='all'||(lnF==='active'&&k!=='done'&&k!=='closed')||(lnF==='behind'&&(k==='behind'||k==='late'))||(lnF==='done'&&k==='done')||(lnF==='closed'&&k==='closed'))&&(!lnQ||(L.member+' '+L.item+' '+L.tornId).toLowerCase().includes(lnQ))}).sort((a,b)=>a.start<b.start?1:a.start>b.start?-1:a.member.localeCompare(b.member));
+  $('#lnT').innerHTML=rows.length?`<thead><tr><th class="l">MEMBER</th><th class="l hide-s">GEAR</th><th class="hide-s">COST</th><th>OWED</th><th class="hide-s lnm">WEEKLY</th><th class="hide-s">NEXT DUE</th><th class="l">STATUS</th><th class="l hide-s lnm">PAID</th></tr></thead><tbody>${rows.map(L=>{const x=lnSt(L);
+    return`<tr class="click${lnSel===L.id?' sel':''}" tabindex="0" data-ln="${esc(L.id)}"><td class="l"><b>${esc(L.member)}</b>${L.tornId?`<span class="sub">[${esc(L.tornId)}]</span>`:''}</td><td class="l hide-s">${esc(L.item)}</td><td class="hide-s">${esc(big(L.cost))}</td><td class="amb">${x.k==='closed'?'·':esc(big(x.b))}</td><td class="hide-s lnm">${esc(big(x.p.pmt))}</td><td class="hide-s">${x.next?esc(lnMd(x.next)):'·'}</td><td class="l">${lnPill(x)}</td><td class="l hide-s lnm"><span class="bar"><i style="width:${x.pct.toFixed(1)}%"></i></span></td></tr>`}).join('')}</tbody>`
+    :`<tbody><tr><td class="l" style="white-space:normal;color:var(--mut);padding:18px 10px">${n?'No loans match. Try another filter.':'No loans yet. Add the money set aside for loans under <b>Terms and program fund</b>, then add the first loan with <b>New loan</b>.'}</td></tr></tbody>`;
+  detail(B);ledger(B);calc();
+  const sf=$('#lnSetF');if(!sf.contains(document.activeElement))for(const k of['downPct','weeks','model','rate','late','howToPay'])sf.elements.namedItem(k).value=s[k];
+  $('#lnFundNote').innerHTML=`Money set aside for loans so far: <b>${esc(money(T.fund,0))}</b>. Free to lend now: <b>${esc(money(T.cash,0))}</b>.`;
+  const F=[...B.fund].sort((a,b)=>a.date<b.date?1:-1);$('#lnFundT').innerHTML=F.length?`<thead><tr><th class="l">DATE</th><th>AMOUNT</th><th class="l">NOTE</th><th class="l hide-s">BY</th><th></th></tr></thead><tbody>${F.map(f=>`<tr><td class="l">${esc(lnMd(f.date))}</td><td class="${f.amt<0?'dn':'up'}">${esc(big(f.amt))}</td><td class="l" style="white-space:normal">${esc(f.note)}</td><td class="l hide-s">${esc(f.byName||'')}</td><td><button class="pt" data-fdel="${esc(f.id)}" aria-label="Remove this entry" title="Remove">✕</button></td></tr>`).join('')}</tbody>`:'';
+  const nf=$('#lnNewF'),E=k=>nf.elements.namedItem(k);if(!nf.contains(document.activeElement)&&!E('member').value){E('start').value=lnToday();E('weeks').value=s.weeks;E('model').value=s.model;E('rate').value=s.rate;E('down').placeholder=s.downPct+'% minimum'}
+  const ff=$('#lnFundF');if(!ff.elements.namedItem('date').value)ff.elements.namedItem('date').value=lnToday();
+  // leaders and activity
+  const me=BOOK.me;$('#ldrWho').textContent=me.owner?'Only you can add or remove leaders.':'Only Darkfire can add or remove leaders.';
+  $('#ldrList').innerHTML=BOOK.leaders.map(l=>`<span>${esc(l.name||('#'+l.id))}${l.owner?' <small class="note" style="margin:0">owner</small>':''}${me.owner&&!l.owner?`<button data-ldel="${l.id}" aria-label="Remove ${esc(l.name||l.id)} from the leaders" title="Remove">✕</button>`:''}</span>`).join('');
+  $('#ldrF').hidden=!me.owner;
+  $('#logL').innerHTML=(BOOK.log||[]).map(e=>`<li><time>${esc(new Date(e.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</time><b>${esc(e.by)}</b> ${esc(e.text)}</li>`).join('')||'<li class="note">Nothing yet.</li>';
+  if($('#lnJson').closest('details').open)$('#lnJson').value=JSON.stringify(BOOK)}
+function linkFor(L){return location.origin+location.pathname+'#'+L.token}
+function detail(B){const L=B.loans.find(L=>L.id===lnSel),el=$('#lnDetail');
+  if(!L){el.dataset.id='';el.innerHTML='<h2>Loan detail</h2><p class="note" style="margin:0">Pick a loan in the loan book to see its schedule, log payments and copy the member\'s private link.</p>';return}
+  if(el.dataset.id===L.id&&el.contains(document.activeElement)&&document.activeElement.closest('form'))return;   // don't wipe what someone is typing
+  const x=lnSt(L),p=x.p,D=lnToday(),closed=x.k==='closed';
+  const pays=[...L.payments].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0),def=x.k==='late'?Math.ceil(x.b):Math.ceil(Math.max(p.pmt,x.short)),payoff=lnPayoff(L);
+  el.dataset.id=L.id;
+  el.innerHTML=`<div class="lnh"><h2>${esc(L.member)} · ${esc(L.item)}</h2>${lnPill(x)}<span class="sp"></span><button class="btn" id="lnClose">Close</button></div>
+  <p class="note" style="margin:-6px 0 12px">${L.tornId?'Torn ID '+esc(L.tornId)+' · ':''}${L.uid?'item UID '+esc(L.uid)+' · ':''}started ${esc(lnMd(L.start))}, last payment ${esc(lnMd(p.end))} · ${L.model==='none'?'no interest':L.rate+'% a month '+(L.model==='flat'?'flat':'compounded weekly')} · late interest ${L.late}% a week after the term${L.byName?' · written by '+esc(L.byName):''}${L.editedBy?' · last edited by '+esc(L.editedBy):''}</p>
+  ${closed?`<div class="closedbar">Closed ${esc(lnMdy(L.closeDate||D))} by ${esc(L.closedBy||'a leader')}.${L.refund?` Refund to the member: <b>${esc(money(L.refund,0))}</b>.`:' No refund.'}${L.closeNote?' Note: '+esc(L.closeNote):''} The gear stays in the armoury.</div>`:''}
+  <div class="linkbox"><span class="note" style="margin:0">Member's private link</span><code id="lnLink">${esc(linkFor(L))}</code><button class="btn" id="lnCopyLink">Copy link</button><button class="btn" id="lnNewLink" title="The old link stops working">New link</button></div>
+  <div class="rstats"><div><span>COST</span><b>${esc(big(L.cost))}</b></div><div><span>DOWN PAID</span><b>${esc(big(L.down))}</b></div><div><span>WEEKLY PAYMENT</span><b class="cy">${esc(big(p.pmt))}</b></div><div><span>STILL OWED TODAY</span><b class="amb">${closed?'·':esc(big(x.b))}</b></div>
+   <div><span>PAID SO FAR</span><b class="up">${esc(big(x.paid))}</b></div><div><span>PAYOFF TODAY</span><b>${closed||x.k==='done'?'·':esc(big(payoff))}</b></div><div><span>FACTION EARNS</span><b class="up">${esc(big(p.charge))}</b></div><div><span>NEXT DUE</span><b>${x.next?esc(lnMd(x.next)):closed?'CLOSED':'DONE'}</b></div></div>
+  <div class="lndg"><div>
+    ${closed?'':`<h2 style="font-size:16px">Record a payment</h2>
+    <form id="lnPayF"><div class="inputs"><label>Amount<input name="amt" inputmode="decimal" value="${esc(money(def,0).slice(1))}" required></label><label>Date<input name="date" type="date" value="${D}" required></label>
+      <label style="grid-column:1/-1">Note (leaders only)<input name="note" placeholder="Weekly payment" maxlength="80"></label></div>
+      <div class="row"><button class="btn pri">Log payment</button><span class="note" style="margin:0;align-self:center">Amounts like 54.2m or 1.1b work too. To pay it all off today: ${esc(money(Math.ceil(payoff),0))}.</span></div></form>`}
+    <h2 style="font-size:16px;margin-top:18px">Payments received</h2>
+    ${pays.length?`<div class="scroll"><table><thead><tr><th class="l">DATE</th><th>AMOUNT</th><th class="l">LOGGED BY</th><th></th></tr></thead><tbody>${pays.map(y=>`<tr><td class="l">${esc(lnMd(y.date))}</td><td class="up">${esc(money(y.amt,0))}</td><td class="l">${esc(y.byName||'a leader')}${y.note?`<span class="sub">${esc(y.note)}</span>`:''}</td><td><button class="pt" data-lnpay="${esc(y.id)}" aria-label="Remove this payment" title="Remove">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Nothing yet besides the down payment.</p>'}
+    <details style="margin-top:14px"><summary>Edit the loan</summary>
+      <form id="lnEditF"><div class="inputs">
+        <label>Member<input name="member" required maxlength="40" value="${esc(L.member)}"></label><label>Torn ID<input name="tornId" inputmode="numeric" maxlength="12" value="${esc(L.tornId)}"></label>
+        <label>Gear<input name="gear" required maxlength="60" value="${esc(L.item)}"></label><label>Item UID<input name="uid" maxlength="24" value="${esc(L.uid)}"></label>
+        <label>Cost<input name="cost" required inputmode="decimal" value="${esc(money(L.cost,0).slice(1))}"></label><label>Down payment<input name="down" required inputmode="decimal" value="${esc(money(L.down,0).slice(1))}"></label>
+        <label>First day<input name="start" type="date" value="${esc(L.start)}"></label><label>Weeks<input name="weeks" type="number" min="1" max="104" value="${L.weeks}"></label>
+        <label>Interest<select name="model">${['amortized','flat','none'].map(m=>`<option value="${m}"${L.model===m?' selected':''}>${m==='amortized'?'Monthly rate, compounded weekly':m==='flat'?'Monthly rate, flat charge up front':'No interest'}</option>`).join('')}</select></label>
+        <label>Monthly rate %<input name="rate" type="number" step="0.1" min="0" max="50" value="${L.rate}"></label><label>Late % a week<input name="late" type="number" step="0.1" min="0" max="50" value="${L.late}"></label>
+      </div><div class="row"><button class="btn pri">Save changes</button></div></form></details>
+    ${closed?`<div class="row" style="margin-top:14px"><button class="btn" id="lnReopen">Reopen this loan</button></div>`:`<details style="margin-top:10px"><summary>Close the loan (member left 39th)</summary>
+      <p class="note">The gear stays in the armoury. Record what the leaders decided about the money already paid (${esc(money(x.paid+L.down,0))} including the down payment).</p>
+      <form id="lnCloseF"><div class="inputs"><label>Refund to the member<input name="refund" inputmode="decimal" placeholder="0 for none"></label><label>Date<input name="date" type="date" value="${D}"></label><label style="grid-column:1/-1">Note (leaders only)<input name="note" maxlength="200" placeholder="Left 39th on Dec 20, leaders agreed no refund"></label></div>
+      <div class="row"><button class="btn pri" style="background:rgba(255,79,134,.12);border-color:var(--dn)">Close loan</button></div></form></details>`}
+    <div class="row" style="margin-top:14px"><button class="btn" id="lnDel" style="border-color:var(--dn);color:var(--dn)">Delete this loan</button><span class="note" style="margin:0;align-self:center">Only for mistakes. Use Close when a member leaves.</span></div>
+  </div><div>
+    <h2 style="font-size:16px">Schedule</h2><div class="lnsched"><table><thead><tr><th>#</th><th>DUE</th><th>AMOUNT</th><th class="hide-s">CUMULATIVE</th><th class="l"></th></tr></thead><tbody>${schedRows(L,x,D)}</tbody></table></div>
+  </div></div>`}
+function ledger(B){const E=[];for(const f of B.fund)E.push({d:f.date,t:f.amt>=0?'Fund deposit':'Fund withdrawal',w:[f.note,f.byName&&'by '+f.byName].filter(Boolean).join(' · '),a:f.amt});
+  for(const L of B.loans){E.push({d:L.start,t:'Gear bought',w:`${L.member} · ${L.item}`,a:-L.cost});E.push({d:L.start,t:'Down payment',w:L.member,a:L.down});for(const y of L.payments)E.push({d:y.date,t:'Payment',w:`${L.member}${y.byName?' · logged by '+y.byName:''}`,a:y.amt});
+    if(L.status==='closed'&&L.refund)E.push({d:L.closeDate||lnToday(),t:'Refund',w:`${L.member} · loan closed`,a:-L.refund})}
+  E.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let run=0;for(const e of E){run+=e.a;e.r=run}E.reverse();
+  $('#lnLedgerN').textContent=E.length>40?`Latest 40 of ${E.length} entries`:E.length?`${E.length} entries`:'';
+  $('#lnL').innerHTML=E.length?`<thead><tr><th class="l">DATE</th><th class="l">ENTRY</th><th class="l hide-s">DETAIL</th><th>AMOUNT</th><th>PROGRAM CASH</th></tr></thead><tbody>${E.slice(0,40).map(e=>`<tr><td class="l">${esc(lnMd(e.d))}</td><td class="l">${esc(e.t)}</td><td class="l hide-s">${esc(e.w)}</td><td class="${e.a<0?'dn':'up'}">${e.a<0?'-':'+'}${esc(big(Math.abs(e.a)))}</td><td>${esc(big(e.r))}</td></tr>`).join('')}</tbody>`
+    :'<tbody><tr><td class="l" style="white-space:normal;color:var(--mut);padding:18px 10px">The ledger starts when money is added to the program under <b>Terms and program fund</b>.</td></tr></tbody>'}
+function calc(){const f=$('#lnNewF'),E=n=>f.elements.namedItem(n),s=TERMS,c=parseAmt(E('cost').value);
+  if(!(c>0)){$('#lnCalc').innerHTML='<div><span>DOWN</span><b>·</b></div><div><span>WEEKLY PAYMENT</span><b>·</b></div><div><span>FACTION EARNS</span><b>·</b></div><div><span>LAST PAYMENT</span><b>·</b></div>';$('#lnWarn').hidden=true;return}
+  const dn=E('down').value.trim()?parseAmt(E('down').value):c*s.downPct/100,L={cost:c,down:dn,weeks:+E('weeks').value||s.weeks,model:E('model').value,rate:+E('rate').value||0,start:E('start').value||lnToday(),late:s.late},p=lnPlan(L),T=BOOK?totals(book()):{cash:0},need=c-dn,w=[];
+  $('#lnCalc').innerHTML=`<div><span>DOWN (${Math.round(dn/c*100)}%)</span><b>${esc(big(dn))}</b></div><div><span>WEEKLY PAYMENT</span><b class="cy">${esc(big(p.pmt))}</b></div><div><span>FACTION EARNS</span><b class="up">${esc(big(p.charge))}</b></div><div><span>LAST PAYMENT</span><b>${esc(lnMd(p.end))}</b></div>`;
+  if(dn<c*s.downPct/100-1)w.push(`Below the ${s.downPct}% minimum down payment.`);if(dn>=c)w.push('The down payment covers the whole cost, so there is nothing to finance.');
+  if(need>T.cash)w.push(`This needs ${big(need)} from the program, but only ${big(Math.max(0,T.cash))} is free. You'd overcommit by ${big(need-Math.max(0,T.cash))}.`);
+  $('#lnWarn').hidden=!w.length;$('#lnWarn').textContent=w.join(' ')}
+const loanBody=(f,s)=>{const E=n=>f.elements.namedItem(n),c=parseAmt(E('cost').value);return{member:E('member').value.trim(),tornId:E('tornId').value.trim(),item:E('gear').value.trim(),uid:E('uid').value.trim(),cost:c,
+  down:E('down').value.trim()?parseAmt(E('down').value):c*s.downPct/100,start:isDate(E('start').value)?E('start').value:lnToday(),weeks:Math.round(+E('weeks').value||s.weeks),model:E('model').value,rate:+E('rate').value||0,late:E('late')?+E('late').value||0:s.late}};
+
+/* ---------- events */
+const busy=new Set();const once=async(k,fn)=>{if(busy.has(k))return;busy.add(k);try{await fn()}finally{busy.delete(k)}};
+$('#keyF').addEventListener('submit',e=>{e.preventDefault();once('key',async()=>{const v=e.target.elements.namedItem('key').value.trim();if(!/^[A-Za-z0-9]{16}$/.test(v)){showSignin('A Torn API key is 16 letters and numbers.');return}
+  LS.set(KEY,v);e.target.reset();$('#keyErr').hidden=true;await loadBook(true)})});
+$('#lnSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;lnF=b.dataset.f;render()});
+$('#lnQ').addEventListener('input',e=>{lnQ=e.target.value.toLowerCase();render()});
+$('#lnNewBtn').addEventListener('click',()=>{$('[data-pid="ln-new"]').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#lnNewF').elements.namedItem('member').focus({preventScroll:true}),350)});
+$('#lnNewF').addEventListener('input',calc);$('#lnNewF').addEventListener('reset',()=>setTimeout(render,0));
+$('#lnNewF').addEventListener('submit',e=>{e.preventDefault();once('new',async()=>{const f=e.target,b=loanBody(f,TERMS);if(!(b.cost>0)){f.elements.namedItem('cost').focus();return}if(!(b.down<b.cost)){f.elements.namedItem('down').focus();return}
+  b.late=TERMS.late;const r=await act({op:'addLoan',loan:b},`Added ${b.member}'s loan. Copy their private link below.`,r=>act({op:'delLoan',id:r.id},'Removed it again.'));
+  if(r){lnSel=r.id;lnF='active';f.reset();render();$('[data-pid="ln-detail"]').scrollIntoView({behavior:'smooth',block:'start'})}})});
+$('#lnSetF').addEventListener('submit',e=>{e.preventDefault();once('terms',async()=>{const f=e.target,E=n=>f.elements.namedItem(n);document.activeElement&&document.activeElement.blur();
+  await act({op:'setTerms',terms:{faction:'39th',downPct:+E('downPct').value,weeks:+E('weeks').value,model:E('model').value,rate:+E('rate').value,late:+E('late').value,howToPay:E('howToPay').value}},'Saved the loan terms.',r=>act({op:'setTerms',terms:r.undo},'Put the old terms back.'))})});
+$('#lnFundF').addEventListener('submit',e=>{e.preventDefault();once('fund',async()=>{const f=e.target,E=n=>f.elements.namedItem(n),raw=E('amt').value.trim(),a=parseAmt(raw.replace(/^-/,''))*(raw.startsWith('-')?-1:1);if(!a){E('amt').focus();return}
+  const r=await act({op:'addFund',fund:{date:isDate(E('date').value)?E('date').value:lnToday(),amt:a,note:E('note').value.trim()}},`${a<0?'Took':'Added'} ${big(Math.abs(a))} ${a<0?'out of':'to'} the loan program.`,r=>act({op:'delFund',id:r.id},'Removed it again.'));
+  if(r){E('amt').value='';E('note').value=''}})});
+$('#ldrF').addEventListener('submit',e=>{e.preventDefault();once('ldr',async()=>{const f=e.target,id=+f.elements.namedItem('id').value.replace(/\D/g,'');if(!id)return;const r=await act({op:'addLeader',id},'Added the leader.');if(r)f.reset()})});
+$('#lnCopy').addEventListener('click',async()=>{const t=JSON.stringify(BOOK);$('#lnJson').value=t;try{await navigator.clipboard.writeText(t);$('#lnDataMsg').textContent='Copied.'}catch(_){$('#lnJson').select();$('#lnDataMsg').textContent='Select it and copy.'}});
+document.body.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('#hiwFold')){LS.set('loans39_hiw',LS.get('loans39_hiw')==='1'?'0':'1');hiw();return}
+  if(t.closest('#signOut')){LS.set(KEY,null);BOOK=null;clearInterval(pollT);route();return}
+  if(t.closest('#lnClose')){lnSel=null;render();return}
+  if(t.closest('#lnCopyLink')){const L=BOOK.loans.find(L=>L.id===lnSel);if(!L)return;navigator.clipboard.writeText(linkFor(L)).then(()=>toast(`Copied ${L.member}'s private link. Send it to them in a Torn message.`),()=>{const r=document.createRange();r.selectNodeContents($('#lnLink'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Select the link and copy it.')});return}
+  if(t.closest('#lnNewLink')){const L=BOOK.loans.find(L=>L.id===lnSel);if(L)once('nl',()=>act({op:'newLink',id:L.id},`Made a new link for ${L.member}. The old one stopped working.`));return}
+  if(t.closest('#lnReopen')){once('ro',()=>act({op:'reopenLoan',id:lnSel},'Reopened the loan.'));return}
+  if(t.closest('#lnDel')){const L=BOOK.loans.find(L=>L.id===lnSel);if(!L)return;once('del',async()=>{const r=await act({op:'delLoan',id:L.id},`Deleted ${L.member}'s loan.`,r=>act({op:'restoreLoan',...r.undo},`Brought back ${L.member}'s loan.`).then(x=>{if(x){lnSel=L.id;render()}}));if(r){lnSel=null;render()}});return}
+  const rp=t.closest('[data-lnpay]');if(rp){const id=rp.dataset.lnpay;once('pay'+id,()=>act({op:'delPay',id},'Removed the payment.',r=>act({op:'restorePay',pay:r.undo},'Put the payment back.')));return}
+  const fd=t.closest('[data-fdel]');if(fd){const id=fd.dataset.fdel;once('f'+id,()=>act({op:'delFund',id},'Removed the fund entry.',r=>act({op:'restoreFund',fund:r.undo},'Put it back.')));return}
+  const ld=t.closest('[data-ldel]');if(ld){once('ld',()=>act({op:'delLeader',id:+ld.dataset.ldel},'Removed the leader. They can\'t sign in anymore.'));return}
+  const r=t.closest('tr[data-ln]');if(r){lnSel=lnSel===r.dataset.ln?null:r.dataset.ln;render();if(lnSel)$('[data-pid="ln-detail"]').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
+document.body.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-ln]'))e.target.click()});
+document.body.addEventListener('submit',e=>{const f=e.target;
+  if(f.id==='lnPayF'){e.preventDefault();once('payf',async()=>{const E=n=>f.elements.namedItem(n),a=parseAmt(E('amt').value);if(!(a>0)){E('amt').focus();return}const L=BOOK.loans.find(L=>L.id===lnSel);if(!L)return;document.activeElement&&document.activeElement.blur();
+    await act({op:'addPay',pay:{loanId:L.id,date:isDate(E('date').value)?E('date').value:lnToday(),amt:a,note:E('note').value.trim()}},`Logged ${big(a)} from ${L.member}.`,r=>act({op:'delPay',id:r.id},'Removed it again.'))})}
+  if(f.id==='lnEditF'){e.preventDefault();once('edit',async()=>{const L=BOOK.loans.find(L=>L.id===lnSel);if(!L)return;const b=loanBody(f,TERMS);document.activeElement&&document.activeElement.blur();const before={member:L.member,tornId:L.tornId,item:L.item,uid:L.uid,cost:L.cost,down:L.down,start:L.start,weeks:L.weeks,model:L.model,rate:L.rate,late:L.late};
+    await act({op:'editLoan',id:L.id,loan:b},'Saved the changes.',()=>act({op:'editLoan',id:L.id,loan:before},'Put it back how it was.'))})}
+  if(f.id==='lnCloseF'){e.preventDefault();once('close',async()=>{const L=BOOK.loans.find(L=>L.id===lnSel);if(!L)return;const E=n=>f.elements.namedItem(n);document.activeElement&&document.activeElement.blur();
+    await act({op:'closeLoan',id:L.id,refund:parseAmt(E('refund').value),date:E('date').value,note:E('note').value.trim()},`Closed ${L.member}'s loan.`,()=>act({op:'reopenLoan',id:L.id},'Reopened it.'))})}});
+route();
+}
+</script></body></html>

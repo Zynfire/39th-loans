@@ -1,0 +1,14 @@
+html{background:radial-gradient(60% 45% at 80% 0%,rgba(56,232,255,.08),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(155,140,255,.07),transparent 70%),linear-gradient(rgba(90,200,255,.035) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(90,200,255,.035) 1px,transparent 1px) 0 0/48px 48px,var(--bg);background-attachment:fixed}
+[hidden]{display:none!important}
+#lnT td.l:first-child{white-space:normal;overflow-wrap:anywhere;min-width:90px;max-width:220px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.gate{max-width:720px}.gate h2{margin-bottom:8px}
+.pv{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(4vw,14px);background:rgba(255,201,77,.08);border-bottom:1px solid rgba(255,201,77,.35);color:#ffe3a3;font-size:14px}
+.pv b{color:var(--amb)}
+.who{font:600 13px Rajdhani,sans-serif;letter-spacing:.04em;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;padding:10px 12px 10px 16px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);backdrop-filter:blur(10px);box-shadow:0 10px 30px #000a;max-width:min(92vw,520px)}
+#toast[hidden]{display:none}
+.kpi .km{display:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+textarea{width:100%;font:13px ui-monospace,monospace;color:var(--ink);background:rgba(3,8,18,.6);border:1px solid var(--line2);border-radius:6px;padding:10px}
+summary{cursor:pointer;color:var(--mut);font:600 15px Rajdhani,sans-serif;letter-spacing:.05em;min-height:32px}
